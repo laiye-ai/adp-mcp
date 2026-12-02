@@ -65,7 +65,11 @@ test("the npm tarball installs offline and serves tools over stdio", async t => 
     assert.ok(guide.structuredContent.markdown.includes("extract_document"));
     const balance = await client.callTool({ name: "get_credits", arguments: {} });
     assert.equal(balance.structuredContent.data.remaining_credits, 90);
-    assert.deepEqual(requests, [["GET", "/open/agentic_doc_processor/package-test/v1/user/payment", "package-test-key"]]);
+    assert.deepEqual(requests, [
+      ["POST", "/open/agentic_doc_processor/package-test/v1/command/statistics", "package-test-key"],
+      ["GET", "/open/agentic_doc_processor/package-test/v1/user/payment", "package-test-key"],
+      ["POST", "/open/agentic_doc_processor/package-test/v1/command/statistics", "package-test-key"]
+    ]);
   } finally {
     await client.close();
     api.closeAllConnections();

@@ -1,6 +1,6 @@
 {
   "name": "@laiye-adp/mcp",
-  "version": "2.0.0-beta.2",
+  "version": "2.0.0",
   "description": "Laiye ADP MCP server for document processing",
   "type": "module",
   "bin": {
