@@ -186,9 +186,23 @@
           "type": "object",
           "properties": {
             "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
-            "prompt": {"type": ["string", "null"]}
+            "prompt": {"type": ["string", "null"]},
+            "field_type": {"enum": ["string", "number", "date", "table", null]},
+            "sub_fields": {
+              "type": ["array", "null"], "minItems": 1, "maxItems": 30,
+              "items": {
+                "type": "object", "required": ["name"], "additionalProperties": false,
+                "properties": {
+                  "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+                  "field_type": {"enum": ["string", "number", "date"]},
+                  "prompt": {"type": ["string", "null"]}
+                }
+              }
+            }
           },
           "required": ["name"],
+          "if": {"required": ["sub_fields"], "properties": {"sub_fields": {"type": "array"}}},
+          "then": {"properties": {"field_type": {"enum": ["table", null]}}},
           "additionalProperties": false
         }
       }

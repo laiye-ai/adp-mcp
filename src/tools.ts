@@ -8,6 +8,14 @@ import { AdpApiError, type AdpClient, type JsonObject } from "./adp-client.js";
 import { businessGuide } from "./business-guides.js";
 import { analyticsParametersEnabled, businessInputSchema, publishedTools } from "./analytics.js";
 
+type ExtractColumn = { name: string; prompt?: string | null; field_type?: "string" | "number" | "date" };
+type ExtractField = {
+  name: string;
+  prompt?: string | null;
+  field_type?: "string" | "number" | "date" | "table" | null;
+  sub_fields?: ExtractColumn[] | null;
+};
+
 type TaskKind = "parse" | "extract" | "classify";
 type TaskRef = { kind: TaskKind; id: string };
 type ResultStatus = "pending" | "succeeded" | "failed" | "cancelled";
@@ -325,7 +333,7 @@ async function runTool(name: string, args: JsonObject, client: AdpClient, versio
     }
     case "extract_document": {
       if (Array.isArray(args.fields)) {
-        const fields = (args.fields as { name: string; prompt?: string | null }[]).map(field => ({ ...field, name: field.name.trim() }));
+        const fields = (args.fields as ExtractField[]).map(field => ({ ...field, name: field.name.trim() }));
         if (new Set(fields.map(({ name }) => name.toLowerCase())).size !== fields.length) throw new Error("字段名称必须唯一。");
         const file = args.file as JsonObject;
         return extractDirect({ url: normalizeFileUrl(file.url as string) }, fields, client, signal);
@@ -474,7 +482,7 @@ function batchResult(files: JsonObject[]): JsonObject {
 }
 
 async function extractDirect(
-  file: JsonObject, fields: { name: string; prompt?: string | null }[], client: AdpClient, signal?: AbortSignal
+  file: JsonObject, fields: ExtractField[], client: AdpClient, signal?: AbortSignal
 ): Promise<JsonObject> {
   try {
     const envelope = await client.request(client.documentPath("/v1/app/doc/extract/direct-fast"), {

@@ -250,7 +250,8 @@ test("caller cancellation does not cancel the independent statistics request", {
 
 test("tool discovery publishes the reviewed catalog and guide in both locales", async t => {
   const expected = JSON.parse(await readFile(new URL("../catalog/tools.zh-CN.json", import.meta.url), "utf8"));
-  const { client, calls } = await connect(t, () => assert.fail("Unexpected business request"), "", { ADP_REGION: "cn" });
+  const { profileDir } = await cliProfile(t);
+  const { client, calls } = await connect(t, () => assert.fail("Unexpected business request"), "", { ADP_REGION: "cn", USERPROFILE: profileDir });
   const { tools } = await client.listTools();
   assert.deepEqual(tools, expected);
   assert.equal(tools.length, 15);
@@ -269,6 +270,10 @@ test("tool discovery publishes the reviewed catalog and guide in both locales", 
   const extractProperties = tools.find(tool => tool.name === "extract_document").inputSchema.properties;
   assert.ok("file_url" in extractProperties && !("file_base64" in extractProperties));
   assert.ok(!("file" in extractProperties));
+  const fieldSchema = extractProperties.fields.items;
+  assert.deepEqual(fieldSchema.required, ["name"]);
+  assert.deepEqual(fieldSchema.properties.field_type.enum, ["string", "number", "date", "table"]);
+  assert.deepEqual(fieldSchema.properties.sub_fields.items.properties.field_type.enum, ["string", "number", "date"]);
   const createProperties = tools.find(tool => tool.name === "create_app").inputSchema.properties;
   assert.deepEqual(createProperties.engine_type.enum, ["extract", "classify"]);
   assert.equal(createProperties.engine_type.default, "extract");
@@ -283,7 +288,7 @@ test("tool discovery publishes the reviewed catalog and guide in both locales", 
   assert.doesNotMatch(guide.content[0].text, /prepare_file_upload|model_params\.pages/);
   assert.doesNotMatch(guide.content[0].text, /ootb_|files\[\]/);
   const english = await connect(t, () => assert.fail("Unexpected business request"), "",
-    { ADP_REGION: "global", ADP_ACCEPT_LANGUAGE: "en" });
+    { ADP_REGION: "global", ADP_ACCEPT_LANGUAGE: "en", USERPROFILE: profileDir });
   const enGuide = await call(english.client, "get_adp_guide");
   assert.match(enGuide.content[0].text, /The request waits for the result/);
   assert.match(guide.content[0].text, /当前请求会等待结果/);
@@ -520,6 +525,9 @@ test("document tools use their OpenAPI single-file bodies and reject mixed shape
     ["parse_document", { file_url: fileUrl, file_base64 }],
     ["parse_document", { file_url: fileUrl, remove_header_footer: true, recognize_mode: "thai_ocr" }],
     ["extract_document", { app_id: "custom-app", files: [{ url: fileUrl }] }],
+    ["extract_document", { file_url: fileUrl, fields: [{ name: "total", field_type: "boolean" }] }],
+    ["extract_document", { file_url: fileUrl, fields: [{ name: "total", field_type: "number", sub_fields: [{ name: "x" }] }] }],
+    ["extract_document", { file_url: fileUrl, fields: [{ name: "items", sub_fields: [{ name: "x", field_type: "table" }] }] }],
     ["extract_document", { file_url: fileUrl, fields: [], pages: [], wait: true, wait_timeout_seconds: 60 }],
     ["extract_document", { file_url: fileUrl, file_base64, fields: [{ name: "客户" }] }],
     ["extract_document", { file_url: fileUrl, file: { url: fileUrl }, fields: [{ name: "客户" }] }],
@@ -558,7 +566,10 @@ test("document tools use their OpenAPI single-file bodies and reject mixed shape
     assert.equal(r.structuredContent.status, "pending");
     assert.deepEqual(calls.at(-1).body, { app_id: "team-contract", ...input, model_params: { pages: [3] } });
   }
-  const fields = [{ name: "客户", prompt: null }];
+  const fields = [
+    { name: "客户", prompt: null }, { name: "净额", field_type: "number" }, { name: "日期", field_type: "date" },
+    { name: "商品", field_type: "table", sub_fields: [{ name: "货号", field_type: "string" }] }
+  ];
   for (const [input, expectedFile] of [
     [{ file_url: fileUrl, pages: [], wait: true, wait_timeout_seconds: 60 }, { url: fileUrl }],
     [{ file_url: fileUrl, file_name: "" }, { url: fileUrl }],

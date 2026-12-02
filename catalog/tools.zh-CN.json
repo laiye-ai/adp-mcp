@@ -542,7 +542,7 @@
           "type": "array",
           "maxItems": 20,
           "uniqueItems": true,
-          "description": "只为本次抽取指定字段时填写，和 app_id 二选一。按期望顺序填写 1 至 20 个字段，每项提供 name，可选填 prompt。字段名去除首尾空白后不区分大小写且须唯一。直接返回字段值。此模式不接受选页、多票拆分、验真、翻译、原文定位、置信度或附带解析结果开关。",
+          "description": "只为本次抽取指定字段时填写，和 app_id 二选一。传 fields 时必须省略 file_name。按期望顺序填写 1 至 20 个字段，每项提供 name，可选填 prompt、field_type 和表格列 sub_fields。字段名去除首尾空白后不区分大小写且须唯一。直接返回字段值。此模式不接受选页、多票拆分、验真、翻译、原文定位、置信度或附带解析结果开关。",
           "items": {
             "type": "object",
             "properties": {
@@ -557,6 +557,57 @@
                 "type": "string",
                 "description": "本次字段的可选要求，例如优先使用含税总金额。",
                 "title": "本次取值要求"
+              },
+              "field_type": {
+                "type": "string",
+                "title": "本次字段类型",
+                "description": "可选。指定 string、number、date 或 table；省略时自动推断。",
+                "enum": [
+                  "string",
+                  "number",
+                  "date",
+                  "table"
+                ]
+              },
+              "sub_fields": {
+                "type": "array",
+                "title": "本次表格列",
+                "description": "按顺序提供 1–30 列。传入列即表示 table；省略时自动推断表格列。",
+                "minItems": 1,
+                "maxItems": 30,
+                "items": {
+                  "type": "object",
+                  "title": "表格列定义",
+                  "description": "每一项定义一个表格列。",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "列名称",
+                      "description": "需要提取的列名，同一表格内必须唯一。",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "field_type": {
+                      "type": "string",
+                      "title": "列类型",
+                      "description": "可选。支持 string、number 或 date，默认 string。",
+                      "enum": [
+                        "string",
+                        "number",
+                        "date"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "title": "列取值要求",
+                      "description": "可选，说明这一列的取值规则。"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -634,7 +685,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "每次抽取一份文档。用 file_url 提供文件，再选择一种抽取方式：app_id 使用已有规则，fields 指定本次字段。"
+      "description": "每次用 file_url 提供一份文档。传 app_id 使用已有抽取规则，可附 file_name。传 fields 指定本次字段时，必须省略 file_name。"
     },
     "annotations": {
       "readOnlyHint": false,
