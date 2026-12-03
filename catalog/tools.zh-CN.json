@@ -32,7 +32,9 @@
       ]
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
@@ -76,7 +78,8 @@
     "annotations": {
       "readOnlyHint": false,
       "destructiveHint": false,
-      "idempotentHint": false
+      "idempotentHint": false,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",
@@ -288,7 +291,8 @@
     "annotations": {
       "readOnlyHint": false,
       "destructiveHint": false,
-      "idempotentHint": false
+      "idempotentHint": false,
+      "openWorldHint": true
     },
     "outputSchema": {
       "type": "object",
@@ -2159,7 +2163,9 @@
       "description": "按需填写筛选条件；省略筛选条件时分页返回可见应用。"
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",
@@ -2298,7 +2304,9 @@
       "description": "填写应用 ID。仅在查看指定的自定义抽取配置时填写配置版本。"
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",
@@ -3067,7 +3075,9 @@
       "description": "使用原任务引用，或同时填写任务 ID 和任务类型。两种方式任选其一。"
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",
@@ -3322,7 +3332,8 @@
     "annotations": {
       "readOnlyHint": false,
       "destructiveHint": true,
-      "idempotentHint": true
+      "idempotentHint": true,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",
@@ -3511,7 +3522,9 @@
       "description": "无需填写参数。"
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     },
     "outputSchema": {
       "type": "object",

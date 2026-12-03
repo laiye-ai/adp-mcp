@@ -321,6 +321,37 @@ test("tool discovery publishes the reviewed catalog and guide in both locales", 
   assert.equal(calls.length + english.calls.length, 0);
 });
 
+test("tool discovery publishes explicit camelCase boolean annotations in both regions and locales", async t => {
+  const readOnly = new Set(["get_adp_guide", "list_apps", "get_app", "get_task", "get_credits"]);
+  const destructive = new Set(["update_app", "delete_app", "cancel_task"]);
+  const openWorld = new Set(["parse_document", "extract_document", "classify_document", "verify_invoice", "submit_user_feedback"]);
+  const { profileDir } = await cliProfile(t);
+  for (const region of ["cn", "global"]) {
+    for (const language of ["zh", "en-US"]) {
+      await t.test(`${region}/${language}`, async t => {
+        const { client, calls } = await connect(t, () => assert.fail("Unexpected business request"), "",
+          { ADP_REGION: region, ADP_ACCEPT_LANGUAGE: language, USERPROFILE: profileDir });
+        const { tools } = await client.listTools();
+        assert.equal(tools.length, region === "cn" ? 15 : 14);
+        for (const { name, annotations } of tools) {
+          for (const [key, expected] of [
+            ["readOnlyHint", readOnly.has(name)],
+            ["destructiveHint", destructive.has(name)],
+            ["openWorldHint", openWorld.has(name)]
+          ]) {
+            assert.equal(typeof annotations?.[key], "boolean", `${name}.annotations.${key}`);
+            assert.equal(annotations[key], expected, `${name}.annotations.${key}`);
+          }
+          for (const key of ["read_only_hint", "destructive_hint", "open_world_hint"]) {
+            assert.ok(!(key in annotations), `${name}.annotations.${key}`);
+          }
+        }
+        assert.equal(calls.length, 0);
+      });
+    }
+  }
+});
+
 test("English discovery localizes both regions without changing tool arguments or calls", async t => {
   const chinese = JSON.parse(await readFile(new URL("../catalog/tools.zh-CN.json", import.meta.url), "utf8"));
   function machineContract(value) {
